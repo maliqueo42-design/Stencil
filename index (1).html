@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0b0e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StencilStudio Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>StencilStudio Pro | App Táctil de Stencils</title>
+
+    <!-- Ícono SVG vectorial embebido para pestaña y pantalla de inicio -->
+    <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0e'/%3E%3Cpath d='M96 160h320M96 256h320M96 352h320M160 96v320M256 96v320M352 96v320' stroke='%238b5cf6' stroke-opacity='0.22' stroke-width='6'/%3E%3Crect x='64' y='64' width='384' height='384' rx='80' fill='none' stroke='%238b5cf6' stroke-width='12' stroke-dasharray='24 16'/%3E%3Cg transform='rotate(45 256 256)'%3E%3Crect x='232' y='92' width='48' height='160' rx='14' fill='%238b5cf6'/%3E%3Cpath d='M238 252h36l-8 76h-20z' fill='%23e4e4e7'/%3E%3Cpath d='M251 328h10l-5 88z' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='132' r='10' fill='%230b0b0e'/%3E%3C/g%3E%3C/svg%3E">
+    <link id="apple-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0e'/%3E%3Cpath d='M96 160h320M96 256h320M96 352h320M160 96v320M256 96v320M352 96v320' stroke='%238b5cf6' stroke-opacity='0.22' stroke-width='6'/%3E%3Cg transform='rotate(45 256 256)'%3E%3Crect x='232' y='92' width='48' height='160' rx='14' fill='%238b5cf6'/%3E%3Cpath d='M238 252h36l-8 76h-20z' fill='%23e4e4e7'/%3E%3Cpath d='M251 328h10l-5 88z' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='132' r='10' fill='%230b0b0e'/%3E%3C/g%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0b0e;
+            color: #f4f4f6;
+            height: 100dvh;
+            width: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            user-select: none;
+        }
+
+        /* Deslizadores táctiles gruesos optimizados para el pulgar (36px de área táctil) */
+        input[type="range"].touch-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 36px;
+            background: transparent;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+
+        input[type="range"].touch-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            background: #23232e;
+            border-radius: 9999px;
+            border: 1px solid #323242;
+        }
+
+        input[type="range"].touch-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #8b5cf6;
+            border: 3px solid #ffffff;
+            margin-top: -9px;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.65);
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+
+        input[type="range"].touch-slider:active::-webkit-slider-thumb {
+            transform: scale(1.18);
+            background: #a78bfa;
+        }
+
+        input[type="range"].touch-slider::-moz-range-track {
+            width: 100%;
+            height: 10px;
+            background: #23232e;
+            border-radius: 9999px;
+            border: 1px solid #323242;
+        }
+
+        input[type="range"].touch-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #8b5cf6;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.65);
+        }
+
+        /* Cuadrícula sutil de mesa de luz */
+        .studio-grid {
+            background-color: #0e0e12;
+            background-image:
+                linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Barra de desplazamiento oculta para pestañas horizontales en pantallas muy estrechas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+.eb{height:38px;border-radius:10px;background:#0e0e13;border:1px solid #27272a;color:#e4e4e7;font-size:11px;font-weight:600;padding:0 6px}
+        .eb.on{border-color:#8b5cf6;background:rgba(139,92,246,.22);color:#fff}
+        .eb:active{transform:scale(.95)}
+        /* Reglas exclusivas para impresión exacta en centímetros */
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-area {
+                display: flex !important;
+                justify-content: center;
+                align-items: flex-start;
+                width: 100%;
+                padding-top: 0.5cm;
+                background: #ffffff !important;
+            }
+            #print-image {
+                display: block !important;
+                max-width: none !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+
+    <!-- Contenedor exclusivo para impresión a escala real -->
+    <div id="print-area" class="hidden">
+        <img id="print-image" src="" alt="Plantilla Stencil">
+    </div>
+
+    <!-- 1. BARRA SUPERIOR COMPACTA (48px) -->
+    <header class="no-print h-12 shrink-0 px-3 bg-[#121218] border-b border-zinc-800/90 flex items-center justify-between gap-2 z-30">
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-violet-600/20 border border-violet-500/40 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+            </div>
+            <div class="truncate">
+                <h1 class="text-sm font-bold tracking-tight text-white leading-none">StencilStudio <span class="text-violet-400">Pro</span></h1>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <span id="pwa-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span id="pwa-status" class="text-[10px] font-medium text-zinc-400 truncate">Listo Offline</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Botón de Ejemplo rápido -->
+            <button id="btn-demo" class="h-9 px-2.5 rounded-xl bg-zinc-900 active:bg-zinc-800 text-zinc-300 text-xs font-medium border border-zinc-800 flex items-center gap-1 transition" title="Cargar diseño de ejemplo">
+                <svg class="w-3.5 h-3.5 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden sm:inline">Ejemplo</span>
+            </button>
+
+            <!-- Botón Principal de Carga (Galería o Cámara en móvil) -->
+            <label for="file-input" class="h-9 px-3 rounded-xl bg-violet-600 active:bg-violet-500 text-white text-xs font-semibold shadow-md shadow-violet-950/60 flex items-center gap-1.5 cursor-pointer transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Cargar Imagen</span>
+            </label>
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+        </div>
+    </header>
+
+    <!-- Toast Flotante Táctil -->
+    <div id="toast-box" class="no-print fixed top-14 left-1/2 -translate-x-1/2 z-50 transform -translate-y-16 opacity-0 transition-all duration-200 pointer-events-none w-[90%] max-w-sm">
+        <div class="bg-[#1b1b24] border border-violet-500/50 text-white px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center justify-center gap-2 text-xs font-medium text-center">
+            <span class="w-2 h-2 rounded-full bg-violet-400 shrink-0"></span>
+            <span id="toast-message">Mensaje</span>
+        </div>
+    </div>
+
+    <!-- 2. LIENZO CENTRAL INTERACTIVO (Mesa de Luz con Pinch-to-Zoom y Paneo) -->
+    <main id="canvas-viewport" class="no-print studio-grid relative flex-1 w-full overflow-hidden flex items-center justify-center touch-none">
+        
+        <!-- Indicador de Arrastrar Archivo (Desktop / Tablet) -->
+        <div id="drag-overlay" class="hidden absolute inset-0 bg-violet-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
+            <p class="text-base font-bold text-white">Suelta tu diseño aquí</p>
+            <p class="text-xs text-violet-300 mt-1">Conversión instantánea a stencil</p>
+        </div>
+
+        <!-- Badges superiores de estado en el lienzo -->
+        <div class="absolute top-2.5 left-2.5 z-20 flex flex-wrap items-center gap-1.5 pointer-events-none">
+            <span id="badge-size" class="px-2 py-1 rounded-lg bg-[#16161d]/90 backdrop-blur border border-zinc-800 text-[11px] font-mono text-zinc-200 shadow">
+                12.0 × 12.0 cm (A4)
+            </span>
+            <span id="badge-mirror" class="hidden px-2 py-1 rounded-lg bg-amber-500/20 backdrop-blur border border-amber-500/40 text-[11px] font-semibold text-amber-300 shadow">
+                Espejo Activo
+            </span>
+        </div>
+
+        <!-- Controles flotantes derechos: Centrar Zoom -->
+        <div class="absolute top-2.5 right-2.5 z-20 flex flex-col gap-1.5">
+            <button id="btn-reset-zoom" class="h-9 px-2.5 rounded-xl bg-[#16161d]/90 active:bg-violet-600 backdrop-blur border border-zinc-800 text-zinc-200 text-[11px] font-medium shadow-lg flex items-center gap-1 transition" title="Centrar y restablecer zoom">
+                <svg class="w-3.5 h-3.5 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+                <span id="zoom-label" class="font-mono">100%</span>
+            </button>
+        </div>
+
+        <!-- Contenedor Transformable (Pellizcar / Arrastrar) -->
+        <div id="pan-zoom-layer" class="origin-center transition-transform duration-75 ease-out flex items-center justify-center p-4">
+            <div id="paper-preview" class="relative bg-white rounded-md shadow-[0_12px_40px_rgba(0,0,0,0.85)] overflow-hidden flex items-center justify-center p-2">
+                <canvas id="output-canvas" class="block max-w-full max-h-[48dvh] w-auto h-auto object-contain"></canvas>
+                <canvas id="original-canvas" class="hidden block max-w-full max-h-[48dvh] w-auto h-auto object-contain"></canvas>
+            </div>
+        </div>
+
+        <!-- Botón Flotante Táctil: Mantener presionado para ver original -->
+        <button id="btn-compare" class="absolute bottom-3 right-3 z-20 h-11 px-3.5 rounded-full bg-[#16161d]/95 active:bg-violet-600 border border-zinc-700/90 text-zinc-100 text-xs font-semibold shadow-xl flex items-center gap-2 transition select-none">
+            <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>Ver Original</span>
+        </button>
+
+        <!-- Pista gestual inferior izquierda -->
+        <div class="absolute bottom-3 left-3 z-10 text-[10px] text-zinc-500 pointer-events-none hidden sm:block">
+            Pellizca o usa rueda para zoom • Arrastra para mover
+        </div>
+    </main>
+
+    <!-- 3. PANEL INFERIOR ERGONÓMICO (THUMB-ZONE) -->
+    <section class="no-print shrink-0 bg-[#16161d] border-t border-zinc-800 rounded-t-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.6)] z-30 pb-[env(safe-area-inset-bottom)]">
+        
+        <!-- Barra de Acciones Rápidas Siempre Visibles (Mínimo 44px de alto) -->
+        <div class="px-3 pt-2.5 pb-2 border-b border-zinc-800/80 grid grid-cols-4 gap-1.5">
+            <button id="btn-mirror" class="h-11 rounded-xl bg-[#0e0e13] border border-zinc-800 text-zinc-200 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                <span>Espejo</span>
+            </button>
+
+            <button id="btn-hectograph" class="h-11 rounded-xl bg-[#0e0e13] border border-zinc-800 text-zinc-200 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <span class="w-3.5 h-3.5 rounded-full bg-violet-600 border border-white/50"></span>
+                <span>Tinta Violeta</span>
+            </button>
+
+            <button id="btn-invert" class="h-11 rounded-xl bg-[#0e0e13] border border-zinc-800 text-zinc-200 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <span>Negativo</span>
+            </button>
+
+            <button id="btn-quick-export" class="h-11 rounded-xl bg-violet-600 active:bg-violet-500 text-white text-[11px] font-bold shadow-md shadow-violet-950/60 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Imprimir</span>
+            </button>
+        </div>
+
+        <!-- Contenido Dinámico de las Pestañas (Altura fija cómoda para evitar saltos de pantalla) -->
+        <div class="px-3.5 py-2.5 h-[195px] overflow-y-auto no-scrollbar">
+            
+            <!-- PESTAÑA 1: EXTRACCIÓN -->
+            <div id="tab-panel-extract" class="space-y-2">
+                <!-- Selector táctil grande entre Detección de Bordes y Alto Contraste -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="mode-edges" class="h-11 px-2.5 rounded-xl border border-violet-500 bg-violet-500/15 text-left flex flex-col justify-center transition">
+                        <span class="text-xs font-bold text-white leading-tight">Detección de Bordes</span>
+                        <span class="text-[10px] text-violet-300 leading-tight">Fotos y sombras</span>
+                    </button>
+                    <button id="mode-threshold" class="h-11 px-2.5 rounded-xl border border-zinc-800 bg-[#0e0e13] text-left flex flex-col justify-center transition">
+                        <span class="text-xs font-bold text-zinc-300 leading-tight">Alto Contraste</span>
+                        <span class="text-[10px] text-zinc-500 leading-tight">Lineart / Blackwork</span>
+                    </button>
+                </div>
+
+                <!-- Sliders táctiles gruesos -->
+                <div class="space-y-1 pt-0.5">
+                    <div>
+                        <div class="flex justify-between text-[11px] leading-none">
+                            <span class="text-zinc-300 font-medium">Sensibilidad / Detalle</span>
+                            <span id="val-threshold" class="font-mono text-violet-400 font-bold">38</span>
+                        </div>
+                        <input type="range" id="slider-threshold" class="touch-slider" min="5" max="150" value="38">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-[11px] leading-none">
+                                <span class="text-zinc-300 font-medium">Grosor Línea</span>
+                                <span id="val-thickness" class="font-mono text-violet-400 font-bold">1</span>
+                            </div>
+                            <input type="range" id="slider-thickness" class="touch-slider" min="0" max="3" step="1" value="1">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] leading-none">
+                                <span class="text-zinc-300 font-medium">Suavizar Papel</span>
+                                <span id="val-blur" class="font-mono text-violet-400 font-bold">1px</span>
+                            </div>
+                            <input type="range" id="slider-blur" class="touch-slider" min="0" max="5" step="1" value="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: AJUSTES Y LIMPIEZA -->
+            <div id="tab-panel-adjust" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Calibración y Limpieza</span>
+                    <button id="btn-reset-sliders" class="h-8 px-2.5 rounded-lg bg-zinc-800 active:bg-zinc-700 text-violet-300 text-[11px] font-semibold transition">
+                        Restablecer
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex justify-between text-[11px] leading-none">
+                            <span class="text-zinc-300 font-medium">Brillo</span>
+                            <span id="val-brightness" class="font-mono text-zinc-300 font-bold">0</span>
+                        </div>
+                        <input type="range" id="slider-brightness" class="touch-slider" min="-60" max="60" value="0">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] leading-none">
+                            <span class="text-zinc-300 font-medium">Contraste</span>
+                            <span id="val-contrast" class="font-mono text-zinc-300 font-bold">+15</span>
+                        </div>
+                        <input type="range" id="slider-contrast" class="touch-slider" min="-40" max="80" value="15">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] leading-none">
+                        <span class="text-zinc-300 font-medium">Limpiar Ruido (eliminar puntos sueltos)</span>
+                        <span id="val-denoise" class="font-mono text-violet-400 font-bold">1</span>
+                    </div>
+                    <input type="range" id="slider-denoise" class="touch-slider" min="0" max="4" step="1" value="1">
+                </div>
+            </div>
+
+            <!-- PESTAÑA EDITAR: prearmados, pincel/borrador, girar y recortar -->
+            <div id="tab-panel-edit" class="hidden space-y-2.5">
+                <div>
+                    <div class="text-[11px] text-zinc-400 mb-1">Ajustes prearmados</div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button data-preset="fine" class="eb">Línea fina</button>
+                        <button data-preset="shade" class="eb">Sombreado</button>
+                        <button data-preset="portrait" class="eb">Retrato</button>
+                        <button data-preset="black" class="eb">Blackwork</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[11px] text-zinc-400 mb-1">Retocar a mano</div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button id="tool-brush" class="eb">🖊 Pincel</button>
+                        <button id="tool-erase" class="eb">🧽 Borrador</button>
+                        <button id="tool-undo" class="eb">↩ Deshacer</button>
+                        <button id="tool-clear" class="eb">Limpiar</button>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-zinc-300 mt-1"><span>Tamaño del pincel</span></div>
+                    <input type="range" id="slider-brush" class="touch-slider" min="2" max="40" value="10">
+                </div>
+                <div>
+                    <div class="text-[11px] text-zinc-400 mb-1">Girar y recortar</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-rot-l" class="eb">↺ Girar izquierda</button>
+                        <button id="btn-rot-r" class="eb">↻ Girar derecha</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-3">
+                        <div><span class="text-[11px] text-zinc-300">Recortar izquierda</span><input type="range" data-crop="l" class="touch-slider" min="0" max="40" value="0"></div>
+                        <div><span class="text-[11px] text-zinc-300">Recortar derecha</span><input type="range" data-crop="r" class="touch-slider" min="0" max="40" value="0"></div>
+                        <div><span class="text-[11px] text-zinc-300">Recortar arriba</span><input type="range" data-crop="t" class="touch-slider" min="0" max="40" value="0"></div>
+                        <div><span class="text-[11px] text-zinc-300">Recortar abajo</span><input type="range" data-crop="b" class="touch-slider" min="0" max="40" value="0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 3: TAMAÑO Y EXPORTAR -->
+            <div id="tab-panel-export" class="hidden space-y-2.5">
+                <!-- Fila superior: Selector A4/Carta + Ajuste fino - / + en cm -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="inline-flex rounded-xl bg-[#0e0e13] p-1 border border-zinc-800">
+                        <button id="paper-a4" class="h-9 px-3 rounded-lg text-xs font-bold bg-violet-600 text-white transition">A4</button>
+                        <button id="paper-letter" class="h-9 px-3 rounded-lg text-xs font-bold text-zinc-400 transition">Carta</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-[#0e0e13] border border-zinc-800 rounded-xl p-1">
+                        <button id="btn-cm-minus" class="w-9 h-9 rounded-lg bg-zinc-800 active:bg-violet-600 text-white font-bold text-base flex items-center justify-center transition">−</button>
+                        <div class="px-2 text-center min-w-[76px]">
+                            <div id="display-width-cm" class="text-sm font-mono font-bold text-violet-400 leading-none">12.0 cm</div>
+                            <div id="display-height-cm" class="text-[10px] font-mono text-zinc-400 mt-0.5">Alto: 12.0 cm</div>
+                        </div>
+                        <button id="btn-cm-plus" class="w-9 h-9 rounded-lg bg-zinc-800 active:bg-violet-600 text-white font-bold text-base flex items-center justify-center transition">+</button>
+                    </div>
+                </div>
+
+                <!-- Presets rápidos de tamaño en cm al alcance del pulgar -->
+                <div class="grid grid-cols-6 gap-1.5">
+                    <button data-cm="5" class="preset-cm-btn h-9 rounded-lg bg-[#0e0e13] border border-zinc-800 text-zinc-300 font-mono text-xs font-semibold active:scale-95 transition">5cm</button>
+                    <button data-cm="8" class="preset-cm-btn h-9 rounded-lg bg-[#0e0e13] border border-zinc-800 text-zinc-300 font-mono text-xs font-semibold active:scale-95 transition">8cm</button>
+                    <button data-cm="10" class="preset-cm-btn h-9 rounded-lg bg-[#0e0e13] border border-zinc-800 text-zinc-300 font-mono text-xs font-semibold active:scale-95 transition">10cm</button>
+                    <button data-cm="12" class="preset-cm-btn h-9 rounded-lg bg-violet-500/20 border border-violet-500 text-white font-mono text-xs font-bold active:scale-95 transition">12cm</button>
+                    <button data-cm="15" class="preset-cm-btn h-9 rounded-lg bg-[#0e0e13] border border-zinc-800 text-zinc-300 font-mono text-xs font-semibold active:scale-95 transition">15cm</button>
+                    <button data-cm="20" class="preset-cm-btn h-9 rounded-lg bg-[#0e0e13] border border-zinc-800 text-zinc-300 font-mono text-xs font-semibold active:scale-95 transition">20cm</button>
+                </div>
+
+                <button id="btn-fill" class="eb w-full">1 copia</button>
+
+                <!-- Botones finales de Descarga PNG e Impresión a escala real -->
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                    <button id="btn-download" class="h-11 rounded-xl bg-zinc-800 active:bg-zinc-700 border border-zinc-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Descargar PNG</span>
+                    </button>
+                    <button id="btn-print" class="h-11 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 active:from-violet-500 active:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-violet-950/60 flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span>Imprimir / PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Navegación Inferior por Pestañas (Tab Bar Ergonómico) -->
+        <nav class="grid grid-cols-4 border-t border-zinc-800/90 bg-[#111116]">
+            <button data-tab="extract" class="nav-tab-btn h-12 flex flex-col items-center justify-center gap-0.5 text-violet-400 border-t-2 border-violet-500 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                <span class="text-[11px] font-bold">Extracción</span>
+            </button>
+
+            <button data-tab="adjust" class="nav-tab-btn h-12 flex flex-col items-center justify-center gap-0.5 text-zinc-400 border-t-2 border-transparent transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                <span class="text-[11px] font-semibold">Ajustes</span>
+            </button>
+
+            <button data-tab="edit" class="nav-tab-btn h-12 flex flex-col items-center justify-center gap-0.5 text-zinc-400 border-t-2 border-transparent transition">
+                <span class="text-base leading-none">✏️</span>
+                <span class="text-[11px] font-semibold">Editar</span>
+            </button>
+
+            <button data-tab="export" class="nav-tab-btn h-12 flex flex-col items-center justify-center gap-0.5 text-zinc-400 border-t-2 border-transparent transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+                <span class="text-[11px] font-semibold">Tamaño y PDF</span>
+            </button>
+        </nav>
+    </section>
+
+    <!-- Canvas auxiliar oculto para procesamiento de píxeles -->
+    <canvas id="work-canvas" class="hidden"></canvas>
+
+    <script>
+        /**
+         * 1. INICIALIZACIÓN PWA AUTÓNOMA (Manifest + Service Worker Inline)
+         * Permite instalar la app en la pantalla de inicio y funcionar 100% offline.
+         */
+        (function setupStandalonePWA() {
+            try {
+                const svgIcon = document.getElementById('favicon-link').href;
+                const manifestObj = {
+                    name: 'StencilStudio Pro',
+                    short_name: 'StencilPro',
+                    description: 'Conversor táctil de diseños a plantillas hectográficas para tatuajes',
+                    start_url: './',
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0b0b0e',
+                    theme_color: '#0b0b0e',
+                    icons: [
+                        { src: svgIcon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: svgIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = manifestURL;
+                document.head.appendChild(manifestLink);
+
+                // Registro de Service Worker inline si el navegador lo permite
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+                    const swCode = `
+                        const CACHE_NAME = 'stencil-studio-pro-v2';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                            e.waitUntil(
+                                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+                            );
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(
+                                caches.match(e.request).then((cached) => {
+                                    return cached || fetch(e.request).then((res) => {
+                                        if (res && res.status === 200 && e.request.method === 'GET') {
+                                            const clone = res.clone();
+                                            caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+                                        }
+                                        return res;
+                                    }).catch(() => cached);
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                // Silenciar si corre en sandbox restringido
+            }
+
+            // Actualizar indicador de conectividad / modo app
+            function updateOnlineIndicator() {
+                const dot = document.getElementById('pwa-dot');
+                const status = document.getElementById('pwa-status');
+                if (!dot || !status) return;
+                if (navigator.onLine) {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    status.textContent = 'Listo Offline • PWA';
+                } else {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse';
+                    status.textContent = 'Modo Offline Activo';
+                }
+            }
+            window.addEventListener('online', updateOnlineIndicator);
+            window.addEventListener('offline', updateOnlineIndicator);
+            updateOnlineIndicator();
+        })();
+
+        /**
+         * 2. MOTOR PRINCIPAL DE STENCILSTUDIO PRO (MOBILE-FIRST & TÁCTIL)
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referencias Canvas
+            const outputCanvas = document.getElementById('output-canvas');
+            const originalCanvas = document.getElementById('original-canvas');
+            const workCanvas = document.getElementById('work-canvas');
+            const outCtx = outputCanvas.getContext('2d', { willReadFrequently: true });
+            const origCtx = originalCanvas.getContext('2d');
+            const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+
+            // Referencias Carga & Viewport
+            const fileInput = document.getElementById('file-input');
+            const btnDemo = document.getElementById('btn-demo');
+            const viewport = document.getElementById('canvas-viewport');
+            const dragOverlay = document.getElementById('drag-overlay');
+            const panZoomLayer = document.getElementById('pan-zoom-layer');
+            const zoomLabel = document.getElementById('zoom-label');
+            const btnResetZoom = document.getElementById('btn-reset-zoom');
+            const btnCompare = document.getElementById('btn-compare');
+
+            // Referencias Controles
+            const modeEdgesBtn = document.getElementById('mode-edges');
+            const modeThresholdBtn = document.getElementById('mode-threshold');
+            const sliderThreshold = document.getElementById('slider-threshold');
+            const sliderThickness = document.getElementById('slider-thickness');
+            const sliderBlur = document.getElementById('slider-blur');
+            const sliderBrightness = document.getElementById('slider-brightness');
+            const sliderContrast = document.getElementById('slider-contrast');
+            const sliderDenoise = document.getElementById('slider-denoise');
+            const btnResetSliders = document.getElementById('btn-reset-sliders');
+
+            // Etiquetas de Valores
+            const valThreshold = document.getElementById('val-threshold');
+            const valThickness = document.getElementById('val-thickness');
+            const valBlur = document.getElementById('val-blur');
+            const valBrightness = document.getElementById('val-brightness');
+            const valContrast = document.getElementById('val-contrast');
+            const valDenoise = document.getElementById('val-denoise');
+
+            // Acciones Rápidas
+            const btnMirror = document.getElementById('btn-mirror');
+            const btnHectograph = document.getElementById('btn-hectograph');
+            const btnInvert = document.getElementById('btn-invert');
+            const btnQuickExport = document.getElementById('btn-quick-export');
+            const badgeMirror = document.getElementById('badge-mirror');
+            const badgeSize = document.getElementById('badge-size');
+
+            // Tamaño & Exportación
+            const paperA4Btn = document.getElementById('paper-a4');
+            const paperLetterBtn = document.getElementById('paper-letter');
+            const btnCmMinus = document.getElementById('btn-cm-minus');
+            const btnCmPlus = document.getElementById('btn-cm-plus');
+            const displayWidthCm = document.getElementById('display-width-cm');
+            const displayHeightCm = document.getElementById('display-height-cm');
+            const presetCmBtns = document.querySelectorAll('.preset-cm-btn');
+            const btnDownload = document.getElementById('btn-download');
+            const btnPrint = document.getElementById('btn-print');
+            const printImage = document.getElementById('print-image');
+
+            // Estado Global
+            const state = {
+                image: null,
+                mode: 'edges', // 'edges' | 'threshold'
+                threshold: 38,
+                thickness: 1,
+                blur: 1,
+                brightness: 0,
+                contrast: 15,
+                denoise: 1,
+                mirror: false,
+                hectograph: false,
+                invert: false,
+                rot: 0, crop: { l: 0, r: 0, t: 0, b: 0 }, tool: 'none', brush: 10, strokes: [], fill: false, _src: null, _img: null, _key: '',
+                paper: 'A4', // 'A4' (21.0 x 29.7 cm) | 'LETTER' (21.6 x 27.9 cm)
+                widthCm: 12.0,
+                // Transformaciones táctiles del visor
+                scale: 1,
+                panX: 0,
+                panY: 0
+            };
+
+            const PAPERS = {
+                A4: { name: 'A4', width: 21.0, height: 29.7 },
+                LETTER: { name: 'Carta', width: 21.6, height: 27.9 }
+            };
+
+            // Notificación Toast
+            let toastTimer;
+            function showToast(msg) {
+                const box = document.getElementById('toast-box');
+                const text = document.getElementById('toast-message');
+                text.textContent = msg;
+                box.classList.remove('-translate-y-16', 'opacity-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    box.classList.add('-translate-y-16', 'opacity-0');
+                }, 2400);
+            }
+
+            /**
+             * Navegación Inferior entre Pestañas (Extracción / Ajustes / Tamaño y PDF)
+             */
+            const navTabBtns = document.querySelectorAll('.nav-tab-btn');
+            const tabPanels = {
+                extract: document.getElementById('tab-panel-extract'),
+                adjust: document.getElementById('tab-panel-adjust'),
+                edit: document.getElementById('tab-panel-edit'),
+                export: document.getElementById('tab-panel-export')
+            };
+
+            function switchTab(tabKey) {
+                navTabBtns.forEach(btn => {
+                    const isSelected = btn.dataset.tab === tabKey;
+                    btn.classList.toggle('text-violet-400', isSelected);
+                    btn.classList.toggle('border-violet-500', isSelected);
+                    btn.classList.toggle('text-zinc-400', !isSelected);
+                    btn.classList.toggle('border-transparent', !isSelected);
+                });
+                Object.keys(tabPanels).forEach(key => {
+                    tabPanels[key].classList.toggle('hidden', key !== tabKey);
+                });
+            }
+
+            navTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            /**
+             * Gestos Táctiles en el Lienzo (Pellizcar para Zoom y Arrastrar para Paneo)
+             */
+            let isDragging = false;
+            let startX = 0, startY = 0;
+            let initialPinchDist = 0;
+            let initialScale = 1;
+
+            function applyViewportTransform() {
+                panZoomLayer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+                zoomLabel.textContent = `${Math.round(state.scale * 100)}%`;
+            }
+
+            function resetViewportTransform() {
+                state.scale = 1;
+                state.panX = 0;
+                state.panY = 0;
+                applyViewportTransform();
+            }
+
+            btnResetZoom.addEventListener('click', resetViewportTransform);
+
+            // Soporte táctil (1 dedo arrastrar, 2 dedos pellizcar)
+            viewport.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = state.tool === 'none';
+                    startX = e.touches[0].clientX - state.panX;
+                    startY = e.touches[0].clientY - state.panY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    initialPinchDist = Math.hypot(dx, dy);
+                    initialScale = state.scale;
+                }
+            }, { passive: true });
+
+            viewport.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging) {
+                    state.panX = e.touches[0].clientX - startX;
+                    state.panY = e.touches[0].clientY - startY;
+                    applyViewportTransform();
+                } else if (e.touches.length === 2 && initialPinchDist > 0) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const currentDist = Math.hypot(dx, dy);
+                    const nextScale = initialScale * (currentDist / initialPinchDist);
+                    state.scale = Math.min(4.5, Math.max(0.6, nextScale));
+                    applyViewportTransform();
+                }
+            }, { passive: true });
+
+            viewport.addEventListener('touchend', () => {
+                isDragging = false;
+                initialPinchDist = 0;
+            });
+
+            // Soporte Mouse (Arrastrar + Rueda para Zoom)
+            viewport.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button') || state.tool !== 'none') return;
+                isDragging = true;
+                startX = e.clientX - state.panX;
+                startY = e.clientY - state.panY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                state.panX = e.clientX - startX;
+                state.panY = e.clientY - startY;
+                applyViewportTransform();
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            viewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? 0.15 : -0.15;
+                state.scale = Math.min(4.5, Math.max(0.6, state.scale + delta));
+                applyViewportTransform();
+            }, { passive: false });
+
+            /**
+             * Diseño de Demostración Precargado (Rosa Tradicional + Geometría Mandala)
+             */
+            function loadDemoDesign() {
+                const c = document.createElement('canvas');
+                c.width = 800;
+                c.height = 800;
+                const ctx = c.getContext('2d');
+
+                // Papel boceto texturizado
+                ctx.fillStyle = '#ece9e1';
+                ctx.fillRect(0, 0, 800, 800);
+                for (let i = 0; i < 4500; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.08)';
+                    ctx.fillRect(Math.random() * 800, Math.random() * 800, 2, 2);
+                }
+
+                ctx.save();
+                ctx.translate(400, 400);
+
+                // Geometría sagrada / Mandala exterior
+                ctx.strokeStyle = '#18181b';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 330, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 312, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Pétalos geométricos en el anillo
+                for (let i = 0; i < 16; i++) {
+                    ctx.save();
+                    ctx.rotate((i * Math.PI * 2) / 16);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -250);
+                    ctx.quadraticCurveTo(22, -295, 0, -330);
+                    ctx.quadraticCurveTo(-22, -295, 0, -250);
+                    ctx.strokeStyle = '#27272a';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Hojas tradicionales
+                const drawLeaf = (x, y, rot) => {
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(rot);
+                    const grad = ctx.createLinearGradient(0, -35, 0, 35);
+                    grad.addColorStop(0, '#15803d');
+                    grad.addColorStop(1, '#052e16');
+                    ctx.fillStyle = grad;
+                    ctx.strokeStyle = '#18181b';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(55, -48, 125, 0);
+                    ctx.quadraticCurveTo(55, 48, 0, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(12, 0);
+                    ctx.lineTo(100, 0);
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                drawLeaf(-110, -110, -2.35);
+                drawLeaf(110, -110, -0.78);
+                drawLeaf(-110, 110, 2.35);
+                drawLeaf(110, 110, 0.78);
+
+                // Rosa Tradicional Central con sombreado
+                const roseGrad = ctx.createRadialGradient(0, 0, 15, 0, 0, 185);
+                roseGrad.addColorStop(0, '#7f1d1d');
+                roseGrad.addColorStop(0.55, '#dc2626');
+                roseGrad.addColorStop(1, '#fca5a5');
+
+                ctx.fillStyle = roseGrad;
+                ctx.strokeStyle = '#18181b';
+                ctx.lineWidth = 6;
+                ctx.lineJoin = 'round';
+
+                // Pétalos exteriores
+                for (let i = 0; i < 6; i++) {
+                    ctx.save();
+                    ctx.rotate((i * Math.PI * 2) / 6);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-110, -75, -90, -195, 0, -182);
+                    ctx.bezierCurveTo(90, -195, 110, -75, 0, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Pétalos interiores
+                for (let i = 0; i < 5; i++) {
+                    ctx.save();
+                    ctx.rotate((i * Math.PI * 2) / 5 + 0.35);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-72, -52, -62, -125, 0, -118);
+                    ctx.bezierCurveTo(62, -125, 72, -52, 0, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Espiral central
+                ctx.fillStyle = '#991b1b';
+                ctx.beginPath();
+                ctx.arc(0, 0, 44, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(0, 0, 24, 0.2, Math.PI * 1.75);
+                ctx.lineWidth = 5;
+                ctx.stroke();
+
+                ctx.restore();
+
+                const img = new Image();
+                img.onload = () => {
+                    state.image = img; newImageReset();
+                    resetViewportTransform();
+                    updateSizeUI();
+                    processImage();
+                };
+                img.src = c.toDataURL('image/png');
+            }
+
+            /**
+             * Carga de imagen desde archivo o cámara móvil
+             */
+            function handleImageFile(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    showToast('Selecciona una imagen válida (JPG, PNG, WEBP).');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        state.image = img; newImageReset();
+                        resetViewportTransform();
+                        updateSizeUI();
+                        processImage();
+                        showToast('Diseño cargado y convertido');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            /**
+             * Motor de Procesamiento de Stencil (Sobel / Alto Contraste / Limpieza de ruido / Hectográfico)
+             */
+            let inkCss = '#000', bgCss = '#fff';
+
+            function newImageReset() {
+                state.rot = 0; state.crop = { l: 0, r: 0, t: 0, b: 0 }; state.strokes = []; state._key = '';
+                document.querySelectorAll('[data-crop]').forEach(el => { el.value = 0; });
+            }
+
+            // Imagen de origen ya girada y recortada (con caché para que sea rápido)
+            function getSrc() {
+                const im = state.image, cr = state.crop;
+                const key = state.rot + '|' + cr.l + '|' + cr.r + '|' + cr.t + '|' + cr.b;
+                if (state._src && state._img === im && state._key === key) return state._src;
+                const odd = state.rot % 2;
+                const iw = odd ? im.height : im.width, ih = odd ? im.width : im.height;
+                const c = document.createElement('canvas');
+                c.width = iw; c.height = ih;
+                const x = c.getContext('2d');
+                x.translate(iw / 2, ih / 2);
+                x.rotate(state.rot * Math.PI / 2);
+                x.drawImage(im, -im.width / 2, -im.height / 2);
+                const sx = Math.round(iw * cr.l / 100), sy = Math.round(ih * cr.t / 100);
+                const sw = Math.max(8, Math.round(iw * (1 - (cr.l + cr.r) / 100)));
+                const sh = Math.max(8, Math.round(ih * (1 - (cr.t + cr.b) / 100)));
+                const o = document.createElement('canvas');
+                o.width = sw; o.height = sh;
+                o.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
+                state._src = o; state._img = im; state._key = key;
+                return o;
+            }
+
+            // Trazos manuales (se guardan en coordenadas relativas para sobrevivir a los ajustes)
+            function drawStroke(s, w, h) {
+                const P = s.p.map(p => [(state.mirror ? 1 - p[0] : p[0]) * w, p[1] * h]);
+                outCtx.save();
+                outCtx.strokeStyle = outCtx.fillStyle = s.e ? bgCss : inkCss;
+                outCtx.lineWidth = s.s * w;
+                outCtx.lineCap = outCtx.lineJoin = 'round';
+                if (P.length === 1) {
+                    outCtx.beginPath(); outCtx.arc(P[0][0], P[0][1], s.s * w / 2, 0, 7); outCtx.fill();
+                } else {
+                    outCtx.beginPath();
+                    P.forEach((p, i) => i ? outCtx.lineTo(p[0], p[1]) : outCtx.moveTo(p[0], p[1]));
+                    outCtx.stroke();
+                }
+                outCtx.restore();
+            }
+
+            // Hoja con varias copias
+            const btnFill = document.getElementById('btn-fill');
+            function sheetLayout() {
+                const p = PAPERS[state.paper], W = p.width - 1, H = p.height - 1.2, g = 0.4, s = getSrc();
+                const tw = state.widthCm, th = tw * s.height / s.width;
+                return { W, H, g, tw, th, cols: Math.max(1, Math.floor((W + g) / (tw + g))), rows: Math.max(1, Math.floor((H + g) / (th + g))) };
+            }
+            function updateFillBtn() {
+                if (!state.image) return;
+                const L = sheetLayout(), n = L.cols * L.rows;
+                btnFill.textContent = state.fill ? `Hoja llena: ${n} copias (tocar para dejar 1)` : `1 copia · tocar para llenar la hoja (caben ${n})`;
+                btnFill.classList.toggle('on', state.fill);
+            }
+            function buildSheet() {
+                if (!state.fill) return outputCanvas;
+                const L = sheetLayout(), k = 200 / 2.54, c = document.createElement('canvas');
+                c.width = Math.round(L.W * k); c.height = Math.round(L.H * k);
+                const x = c.getContext('2d');
+                x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+                for (let r = 0; r < L.rows; r++) for (let q = 0; q < L.cols; q++)
+                    x.drawImage(outputCanvas, q * (L.tw + L.g) * k, r * (L.th + L.g) * k, L.tw * k, L.th * k);
+                return c;
+            }
+
+            function processImage() {
+                if (!state.image) return;
+
+                const MAX_DIM = 1100;
+                const src = getSrc();
+                let w = src.width;
+                let h = src.height;
+                if (w > MAX_DIM || h > MAX_DIM) {
+                    const ratio = Math.min(MAX_DIM / w, MAX_DIM / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                }
+
+                workCanvas.width = w;
+                workCanvas.height = h;
+                outputCanvas.width = w;
+                outputCanvas.height = h;
+                originalCanvas.width = w;
+                originalCanvas.height = h;
+
+                // Dibujar original para el comparador táctil
+                origCtx.save();
+                if (state.mirror) {
+                    origCtx.translate(w, 0);
+                    origCtx.scale(-1, 1);
+                }
+                origCtx.drawImage(src, 0, 0, w, h);
+                origCtx.restore();
+
+                // Pre-procesamiento: Fondo blanco, espejo, desenfoque de papel, brillo y contraste
+                workCtx.save();
+                workCtx.fillStyle = '#ffffff';
+                workCtx.fillRect(0, 0, w, h);
+                if (state.mirror) {
+                    workCtx.translate(w, 0);
+                    workCtx.scale(-1, 1);
+                }
+
+                const bPct = 100 + Number(state.brightness);
+                const cPct = 100 + Number(state.contrast);
+                const blurPx = Number(state.blur);
+                workCtx.filter = `blur(${blurPx}px) brightness(${bPct}%) contrast(${cPct}%)`;
+                workCtx.drawImage(src, 0, 0, w, h);
+                workCtx.restore();
+
+                const srcData = workCtx.getImageData(0, 0, w, h).data;
+                const gray = new Float32Array(w * h);
+                for (let i = 0; i < w * h; i++) {
+                    const idx = i * 4;
+                    gray[i] = 0.299 * srcData[idx] + 0.587 * srcData[idx + 1] + 0.114 * srcData[idx + 2];
+                }
+
+                let inkMask = new Uint8Array(w * h);
+
+                if (state.mode === 'edges') {
+                    // Operador Sobel
+                    const cutoff = 165 - Number(state.threshold);
+                    for (let y = 1; y < h - 1; y++) {
+                        const row = y * w;
+                        for (let x = 1; x < w - 1; x++) {
+                            const i = row + x;
+                            const gx = -gray[i - w - 1] + gray[i - w + 1] - 2 * gray[i - 1] + 2 * gray[i + 1] - gray[i + w - 1] + gray[i + w + 1];
+                            const gy = -gray[i - w - 1] - 2 * gray[i - w] - gray[i - w + 1] + gray[i + w - 1] + 2 * gray[i + w] + gray[i + w + 1];
+                            inkMask[i] = Math.hypot(gx, gy) > cutoff ? 1 : 0;
+                        }
+                    }
+                } else {
+                    // Alto Contraste (Umbral)
+                    const lumCutoff = 40 + (Number(state.threshold) / 150) * 195;
+                    for (let i = 0; i < w * h; i++) {
+                        inkMask[i] = gray[i] < lumCutoff ? 1 : 0;
+                    }
+                }
+
+                // Limpieza de ruido (elimina píxeles aislados sin vecinos conectados)
+                const denoiseLevel = Number(state.denoise);
+                if (denoiseLevel > 0) {
+                    const minNeighbors = denoiseLevel + 1; // 2 a 5 vecinos requeridos
+                    const cleaned = new Uint8Array(inkMask);
+                    for (let y = 1; y < h - 1; y++) {
+                        const row = y * w;
+                        for (let x = 1; x < w - 1; x++) {
+                            const i = row + x;
+                            if (inkMask[i] === 1) {
+                                const neighbors =
+                                    inkMask[i - w - 1] + inkMask[i - w] + inkMask[i - w + 1] +
+                                    inkMask[i - 1] + inkMask[i + 1] +
+                                    inkMask[i + w - 1] + inkMask[i + w] + inkMask[i + w + 1];
+                                if (neighbors < minNeighbors) {
+                                    cleaned[i] = 0;
+                                }
+                            }
+                        }
+                    }
+                    inkMask = cleaned;
+                }
+
+                // Grosor de trazo (Dilatación)
+                const passes = Number(state.thickness);
+                for (let p = 0; p < passes; p++) {
+                    const thick = new Uint8Array(inkMask);
+                    for (let y = 1; y < h - 1; y++) {
+                        const row = y * w;
+                        for (let x = 1; x < w - 1; x++) {
+                            const i = row + x;
+                            if (inkMask[i] === 1) {
+                                thick[i - 1] = 1;
+                                thick[i + 1] = 1;
+                                thick[i - w] = 1;
+                                thick[i + w] = 1;
+                            }
+                        }
+                    }
+                    inkMask = thick;
+                }
+
+                // Renderizado final con soporte Hectográfico Violeta y Negativo
+                const outImg = outCtx.createImageData(w, h);
+                const outPixels = outImg.data;
+
+                let inkR = 0, inkG = 0, inkB = 0;
+                let bgR = 255, bgG = 255, bgB = 255;
+
+                if (state.hectograph) {
+                    // Tinta violeta hectográfica (#4b1d95)
+                    inkR = 75; inkG = 29; inkB = 149;
+                }
+
+                if (state.invert) {
+                    [inkR, bgR] = [bgR, inkR];
+                    [inkG, bgG] = [bgG, inkG];
+                    [inkB, bgB] = [bgB, inkB];
+                }
+
+                for (let i = 0; i < w * h; i++) {
+                    const idx = i * 4;
+                    if (inkMask[i] === 1) {
+                        outPixels[idx] = inkR;
+                        outPixels[idx + 1] = inkG;
+                        outPixels[idx + 2] = inkB;
+                        outPixels[idx + 3] = 255;
+                    } else {
+                        outPixels[idx] = bgR;
+                        outPixels[idx + 1] = bgG;
+                        outPixels[idx + 2] = bgB;
+                        outPixels[idx + 3] = 255;
+                    }
+                }
+
+                outCtx.putImageData(outImg, 0, 0);
+                inkCss = `rgb(${inkR},${inkG},${inkB})`; bgCss = `rgb(${bgR},${bgG},${bgB})`;
+                state.strokes.forEach(st => drawStroke(st, w, h));
+            }
+
+            /**
+             * Actualización de Medidas Físicas en Centímetros y Presets
+             */
+            function updateSizeUI() {
+                const paper = PAPERS[state.paper];
+                const maxCm = Math.floor((paper.width - 1.0) * 2) / 2;
+                if (state.widthCm > maxCm) state.widthCm = maxCm;
+                if (state.widthCm < 2) state.widthCm = 2;
+
+                const ratio = state.image ? (getSrc().height / getSrc().width) : 1;
+                const heightCm = state.widthCm * ratio;
+
+                displayWidthCm.textContent = `${state.widthCm.toFixed(1)} cm`;
+                displayHeightCm.textContent = `Alto: ${heightCm.toFixed(1)} cm`;
+                badgeSize.textContent = `${state.widthCm.toFixed(1)} × ${heightCm.toFixed(1)} cm (${paper.name})`;
+                updateFillBtn();
+
+                // Resaltar preset activo
+                presetCmBtns.forEach(btn => {
+                    const val = parseFloat(btn.dataset.cm);
+                    const active = Math.abs(val - state.widthCm) < 0.01;
+                    btn.classList.toggle('bg-violet-500/20', active);
+                    btn.classList.toggle('border-violet-500', active);
+                    btn.classList.toggle('text-white', active);
+                    btn.classList.toggle('font-bold', active);
+                    btn.classList.toggle('bg-[#0e0e13]', !active);
+                    btn.classList.toggle('border-zinc-800', !active);
+                    btn.classList.toggle('text-zinc-300', !active);
+                });
+            }
+
+            // --- Listeners de Carga ---
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleImageFile(e.target.files[0]);
+                }
+            });
+
+            btnDemo.addEventListener('click', () => {
+                loadDemoDesign();
+                showToast('Diseño de ejemplo cargado');
+            });
+
+            // Drag & Drop en el lienzo
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
+                viewport.addEventListener(ev, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            viewport.addEventListener('dragenter', () => dragOverlay.classList.remove('hidden'));
+            viewport.addEventListener('dragover', () => dragOverlay.classList.remove('hidden'));
+            viewport.addEventListener('dragleave', () => dragOverlay.classList.add('hidden'));
+            viewport.addEventListener('drop', (e) => {
+                dragOverlay.classList.add('hidden');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleImageFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            // --- Listeners de Modos y Sliders ---
+            function setExtractionMode(mode) {
+                state.mode = mode;
+                const isEdges = mode === 'edges';
+
+                modeEdgesBtn.classList.toggle('border-violet-500', isEdges);
+                modeEdgesBtn.classList.toggle('bg-violet-500/15', isEdges);
+                modeEdgesBtn.classList.toggle('border-zinc-800', !isEdges);
+                modeEdgesBtn.classList.toggle('bg-[#0e0e13]', !isEdges);
+                modeEdgesBtn.querySelector('span').classList.toggle('text-white', isEdges);
+                modeEdgesBtn.querySelector('span').classList.toggle('text-zinc-300', !isEdges);
+
+                modeThresholdBtn.classList.toggle('border-violet-500', !isEdges);
+                modeThresholdBtn.classList.toggle('bg-violet-500/15', !isEdges);
+                modeThresholdBtn.classList.toggle('border-zinc-800', isEdges);
+                modeThresholdBtn.classList.toggle('bg-[#0e0e13]', isEdges);
+                modeThresholdBtn.querySelector('span').classList.toggle('text-white', !isEdges);
+                modeThresholdBtn.querySelector('span').classList.toggle('text-zinc-300', isEdges);
+
+                processImage();
+            }
+
+            modeEdgesBtn.addEventListener('click', () => setExtractionMode('edges'));
+            modeThresholdBtn.addEventListener('click', () => setExtractionMode('threshold'));
+
+            sliderThreshold.addEventListener('input', (e) => {
+                state.threshold = Number(e.target.value);
+                valThreshold.textContent = state.threshold;
+                processImage();
+            });
+
+            sliderThickness.addEventListener('input', (e) => {
+                state.thickness = Number(e.target.value);
+                valThickness.textContent = state.thickness;
+                processImage();
+            });
+
+            sliderBlur.addEventListener('input', (e) => {
+                state.blur = Number(e.target.value);
+                valBlur.textContent = `${state.blur}px`;
+                processImage();
+            });
+
+            sliderBrightness.addEventListener('input', (e) => {
+                state.brightness = Number(e.target.value);
+                valBrightness.textContent = state.brightness > 0 ? `+${state.brightness}` : state.brightness;
+                processImage();
+            });
+
+            sliderContrast.addEventListener('input', (e) => {
+                state.contrast = Number(e.target.value);
+                valContrast.textContent = state.contrast > 0 ? `+${state.contrast}` : state.contrast;
+                processImage();
+            });
+
+            sliderDenoise.addEventListener('input', (e) => {
+                state.denoise = Number(e.target.value);
+                valDenoise.textContent = state.denoise;
+                processImage();
+            });
+
+            btnResetSliders.addEventListener('click', () => {
+                state.threshold = 38;
+                state.thickness = 1;
+                state.blur = 1;
+                state.brightness = 0;
+                state.contrast = 15;
+                state.denoise = 1;
+
+                sliderThreshold.value = 38;
+                sliderThickness.value = 1;
+                sliderBlur.value = 1;
+                sliderBrightness.value = 0;
+                sliderContrast.value = 15;
+                sliderDenoise.value = 1;
+
+                valThreshold.textContent = '38';
+                valThickness.textContent = '1';
+                valBlur.textContent = '1px';
+                valBrightness.textContent = '0';
+                valContrast.textContent = '+15';
+                valDenoise.textContent = '1';
+
+                processImage();
+                showToast('Ajustes restablecidos');
+            });
+
+            // --- Listeners de Acciones Rápidas (Thumb Zone) ---
+            function setActionBtnState(btn, active) {
+                btn.classList.toggle('border-violet-500', active);
+                btn.classList.toggle('bg-violet-500/20', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('border-zinc-800', !active);
+                btn.classList.toggle('bg-[#0e0e13]', !active);
+                btn.classList.toggle('text-zinc-200', !active);
+            }
+
+            btnMirror.addEventListener('click', () => {
+                state.mirror = !state.mirror;
+                setActionBtnState(btnMirror, state.mirror);
+                badgeMirror.classList.toggle('hidden', !state.mirror);
+                processImage();
+            });
+
+            btnHectograph.addEventListener('click', () => {
+                state.hectograph = !state.hectograph;
+                setActionBtnState(btnHectograph, state.hectograph);
+                processImage();
+            });
+
+            btnInvert.addEventListener('click', () => {
+                state.invert = !state.invert;
+                setActionBtnState(btnInvert, state.invert);
+                processImage();
+            });
+
+            // Botón Táctil Instantáneo: Mantener presionado para ver original (Pointer Events)
+            const showOriginal = (e) => {
+                if (e.cancelable) e.preventDefault();
+                outputCanvas.classList.add('hidden');
+                originalCanvas.classList.remove('hidden');
+            };
+            const hideOriginal = () => {
+                originalCanvas.classList.add('hidden');
+                outputCanvas.classList.remove('hidden');
+            };
+
+            btnCompare.addEventListener('pointerdown', showOriginal);
+            btnCompare.addEventListener('pointerup', hideOriginal);
+            btnCompare.addEventListener('pointerleave', hideOriginal);
+            btnCompare.addEventListener('pointercancel', hideOriginal);
+
+            // --- Listeners de Tamaño, Descarga e Impresión ---
+            paperA4Btn.addEventListener('click', () => {
+                state.paper = 'A4';
+                paperA4Btn.classList.add('bg-violet-600', 'text-white');
+                paperA4Btn.classList.remove('text-zinc-400');
+                paperLetterBtn.classList.remove('bg-violet-600', 'text-white');
+                paperLetterBtn.classList.add('text-zinc-400');
+                updateSizeUI();
+            });
+
+            paperLetterBtn.addEventListener('click', () => {
+                state.paper = 'LETTER';
+                paperLetterBtn.classList.add('bg-violet-600', 'text-white');
+                paperLetterBtn.classList.remove('text-zinc-400');
+                paperA4Btn.classList.remove('bg-violet-600', 'text-white');
+                paperA4Btn.classList.add('text-zinc-400');
+                updateSizeUI();
+            });
+
+            btnCmMinus.addEventListener('click', () => {
+                state.widthCm = Math.max(2, Math.round((state.widthCm - 0.5) * 10) / 10);
+                updateSizeUI();
+            });
+
+            btnCmPlus.addEventListener('click', () => {
+                const maxCm = Math.floor((PAPERS[state.paper].width - 1.0) * 2) / 2;
+                state.widthCm = Math.min(maxCm, Math.round((state.widthCm + 0.5) * 10) / 10);
+                updateSizeUI();
+            });
+
+            presetCmBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.widthCm = parseFloat(btn.dataset.cm);
+                    updateSizeUI();
+                });
+            });
+
+            btnDownload.addEventListener('click', () => {
+                if (!state.image) return;
+                const link = document.createElement('a');
+                const mirrorTag = state.mirror ? '_espejo' : '';
+                link.download = `stencil_${state.widthCm}cm${mirrorTag}.png`;
+                link.href = buildSheet().toDataURL('image/png');
+                link.click();
+                showToast('Stencil PNG guardado');
+            });
+
+            function triggerPrintScale() {
+                if (!state.image) return;
+                printImage.src = buildSheet().toDataURL('image/png');
+                printImage.style.width = state.fill ? `${PAPERS[state.paper].width - 1}cm` : `${state.widthCm}cm`;
+
+                let pageStyle = document.getElementById('dynamic-print-page');
+                if (!pageStyle) {
+                    pageStyle = document.createElement('style');
+                    pageStyle.id = 'dynamic-print-page';
+                    document.head.appendChild(pageStyle);
+                }
+                const pageFormat = state.paper === 'A4' ? 'A4 portrait' : 'letter portrait';
+                pageStyle.textContent = `@media print { @page { size: ${pageFormat}; margin: 0.5cm; } }`;
+
+                setTimeout(() => {
+                    window.print();
+                }, 120);
+            }
+
+            btnPrint.addEventListener('click', triggerPrintScale);
+            btnQuickExport.addEventListener('click', triggerPrintScale);
+
+            // --- Ajustes prearmados ---
+            const PRESETS = { fine: ['edges', 55, 0, 1, 0, 20, 2], shade: ['threshold', 90, 1, 2, 0, 30, 1], portrait: ['edges', 30, 1, 2, 10, 35, 2], black: ['threshold', 60, 2, 0, 0, 40, 2] };
+            document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+                const p = PRESETS[b.dataset.preset];
+                [state.threshold, state.thickness, state.blur, state.brightness, state.contrast, state.denoise] = p.slice(1);
+                sliderThreshold.value = p[1]; sliderThickness.value = p[2]; sliderBlur.value = p[3];
+                sliderBrightness.value = p[4]; sliderContrast.value = p[5]; sliderDenoise.value = p[6];
+                valThreshold.textContent = p[1]; valThickness.textContent = p[2]; valBlur.textContent = p[3] + 'px';
+                valBrightness.textContent = p[4] > 0 ? '+' + p[4] : p[4]; valContrast.textContent = p[5] > 0 ? '+' + p[5] : p[5]; valDenoise.textContent = p[6];
+                document.querySelectorAll('[data-preset]').forEach(x => x.classList.toggle('on', x === b));
+                setExtractionMode(p[0]);
+                showToast('Ajuste aplicado: ' + b.textContent);
+            }));
+
+            // --- Pincel y borrador ---
+            const toolBrush = document.getElementById('tool-brush'), toolErase = document.getElementById('tool-erase');
+            function setTool(t) {
+                state.tool = state.tool === t ? 'none' : t;
+                toolBrush.classList.toggle('on', state.tool === 'brush');
+                toolErase.classList.toggle('on', state.tool === 'erase');
+                outputCanvas.style.cursor = state.tool === 'none' ? '' : 'crosshair';
+                if (state.tool !== 'none') showToast('Dibuja sobre la imagen · 2 dedos para zoom');
+            }
+            toolBrush.addEventListener('click', () => setTool('brush'));
+            toolErase.addEventListener('click', () => setTool('erase'));
+            document.getElementById('tool-undo').addEventListener('click', () => { state.strokes.pop(); processImage(); });
+            document.getElementById('tool-clear').addEventListener('click', () => { state.strokes = []; processImage(); showToast('Retoques borrados'); });
+            document.getElementById('slider-brush').addEventListener('input', e => { state.brush = Number(e.target.value); });
+
+            let curStroke = null;
+            const toRel = e => {
+                const r = outputCanvas.getBoundingClientRect();
+                const cl = v => Math.min(1, Math.max(0, v));
+                const x = cl((e.clientX - r.left) / r.width);
+                return [state.mirror ? 1 - x : x, cl((e.clientY - r.top) / r.height)];
+            };
+            outputCanvas.addEventListener('pointerdown', e => {
+                if (state.tool === 'none' || !state.image) return;
+                if (!e.isPrimary) { if (curStroke) { state.strokes.pop(); curStroke = null; processImage(); } return; }
+                e.preventDefault();
+                outputCanvas.setPointerCapture(e.pointerId);
+                curStroke = { e: state.tool === 'erase', s: state.brush / 1000, p: [toRel(e)] };
+                state.strokes.push(curStroke);
+                drawStroke(curStroke, outputCanvas.width, outputCanvas.height);
+            });
+            outputCanvas.addEventListener('pointermove', e => {
+                if (!curStroke) return;
+                curStroke.p.push(toRel(e));
+                drawStroke({ ...curStroke, p: curStroke.p.slice(-2) }, outputCanvas.width, outputCanvas.height);
+            });
+            ['pointerup', 'pointercancel'].forEach(n => outputCanvas.addEventListener(n, () => { curStroke = null; }));
+
+            // --- Girar y recortar ---
+            function geometryChanged() {
+                if (state.strokes.length) { state.strokes = []; showToast('Se borraron los retoques manuales'); }
+                updateSizeUI(); processImage();
+            }
+            document.getElementById('btn-rot-l').addEventListener('click', () => { state.rot = (state.rot + 3) % 4; geometryChanged(); });
+            document.getElementById('btn-rot-r').addEventListener('click', () => { state.rot = (state.rot + 1) % 4; geometryChanged(); });
+            document.querySelectorAll('[data-crop]').forEach(el => el.addEventListener('input', () => {
+                state.crop[el.dataset.crop] = Number(el.value); geometryChanged();
+            }));
+
+            // --- Varias copias por hoja ---
+            btnFill.addEventListener('click', () => { state.fill = !state.fill; updateFillBtn(); });
+
+            // Arrancar con el diseño de ejemplo
+            loadDemoDesign();
+        });
+    </script>
+</body>
+</html>
